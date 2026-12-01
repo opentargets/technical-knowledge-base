@@ -132,7 +132,7 @@ First checks you can do:
 After that do GCS sync and AWS sync
 
 #### Push to GCP Bucket
-[WIP]
+```uv run pos gcs-sync```
 
 #### Push to BigQuery
 ```uv run pos bigquery --instance dev```
