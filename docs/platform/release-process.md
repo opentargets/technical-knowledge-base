@@ -121,15 +121,51 @@ First checks you can do:
     to its final value** (see [Final versions](#final-versions)).
 - Make sure things are still as they should in staging.
 
-[WIP]
+
+Building tarballs:
+```bash
+uv run pos tarballs --pos-branch BRANCH-NAME --workspace tarball
+```
+When you get prompted
+```bash
+Opensearch from snapshot: 
+Clickhouse from snapshot:
+```
+
+paste `opensearch_disk_snapshot_name` and `clickhouse_disk_snapshot_name` values respectively from [pos/config/config.yaml](https://github.com/opentargets/pos/blob/main/config/config.yaml)
+
+#### Before uv run pos ftp-sync
+
+Make sure you have HPC cluster access, if not request HPC Cluster Access in IT requests.
+
+Before uv run pos ftp-sync generate and copy your ssh keys or else you will receive `TaskRunError: No authentication methods available` on `uv run pos ftp-sync`. Username is likely your laptop name or what is in your email before `@ebi.ac.uk`.
+
+Generating Keys (macOS and Linux)
+Generate your own SSH keys with the following command:
+```bash
+ssh-keygen -t rsa -N "" -f ~/.ssh/id_rsa
+```
+
+Keys are generated in pairs: a private key (id_rsa) and a public key (id_rsa.pub).
+Using the above command, both keys are stored under your ~/.ssh/ directory.
+Your private key should only be readable by your user account. The public key can be copied to whichever host you need to authenticate to.
+
+```bash
+ssh-copy-id -i ~/.ssh/id_rsa.pub USERNAME@codon-slurm-login
+
+ssh USERNAME@codon-slurm-login
+```
 
 #### Push to EBI's FTP
 
-- Make sure you have HPC cluster access, if not request HPC Cluster Access in IT requests.
-- ftp sync (also calculates checksums and writes those back to GCS):
-`uv run pos ftp-sync` then wait for the job completed (successfully/unsuccessfully) email.
+ftp sync that also calculates checksums and writes those back to GCS:
+```bash
+uv run pos ftp-sync
+```
 
-After that do GCS sync and AWS sync
+Important to wait for the job completed (successfully/unsuccessfully) email before proceeding!
+
+Only after you receive an email the job completed successfully do GCS sync and AWS sync.
 
 #### Push to GCP Bucket
 ```uv run pos gcs-sync```
@@ -207,3 +243,16 @@ Same with the ClickHouse and OpenSearch Google Cloud Snapshots.
 ## Troubleshooting
 !!! Tip
     We should write down usual problems and the solution here.
+
+
+1. Virtual Machine on GCP stops after memory reaches 100%. If that happens [change vm_pos_machine_type to higher memory](https://github.com/opentargets/pos/commit/416e637ae74ca8f0870dd6336925a1b8d59f540e).
+
+2. If creating a workspace failed and you need to start again, before retry:
+```
+uv run pos clean-remote --workspace WORKSPACE-NAME
+```
+
+3. If terraform gets locked `Error: Error acquiring the state lock` (ID is in the output of  `uv run pos clean-remote --workspace tarball`)
+```
+terraform force-unlock ID
+```
